@@ -9,25 +9,25 @@ import (
 	"github.com/Aditya-Ampar/PtoPSocketChat/internal/chat"
 )
 
-type TCPTransport struct{
-	conn		net.Conn
-	reader	*bufio.Reader
+type TCPTransport struct {
+	conn   net.Conn
+	reader *bufio.Reader
 
-	writeMu	sync.Mutex
-	readMu	sync.Mutex
+	writeMu sync.Mutex
+	readMu  sync.Mutex
 
-	maxFrameSize	int	
+	maxFrameSize int
 }
 
 func NewTCP(conn net.Conn, maxFrameSize int) *TCPTransport {
-	return TCPTransport{
-		conn:					conn,
-		reader:				bufio.NewReader(conn),
-		maxFrameSize:	maxFrameSize
+	return &TCPTransport{
+		conn:         conn,
+		reader:       bufio.NewReader(conn),
+		maxFrameSize: maxFrameSize,
 	}
 }
 
-func (t *TCPTransport) Send(data []byte) error{
+func (t *TCPTransport) Send(data []byte) error {
 	if len(data) > t.maxFrameSize {
 		return errors.New("frame too large")
 	}
@@ -62,14 +62,14 @@ func (t *TCPTransport) Receive() ([]byte, error) {
 	for {
 		part, err := t.reader.ReadSlice('\n')
 
-		if len(result) + len(part) > t.maxFrameSize {
+		if len(result)+len(part) > t.maxFrameSize {
 			return nil, errors.New("frame too large")
 		}
 
 		result = append(result, part...)
 
 		if err == nil {
-			return results, nil
+			return result, nil
 		}
 
 		if !errors.Is(err, bufio.ErrBufferFull) {
@@ -83,5 +83,3 @@ func (t *TCPTransport) Close() error {
 }
 
 var _ chat.Transport = (*TCPTransport)(nil)
-
-

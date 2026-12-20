@@ -2,21 +2,21 @@ package protocol
 
 import (
 	"bytes"
-	"encodings/json"
+	"encoding/json"
 )
 
 type Frame struct {
-	Type			string		`json:"type"`
-	Message		*Message	`json:"message,omitempty"`
-	Ack				*Ack			`json:"ack,omitempty"`
+	Type    string   `json:"type"`
+	Message *Message `json:"message,omitempty"`
+	Ack     *Ack     `json:"ack,omitempty"`
 }
 
 const (
 	FrameMessage = "message"
-	FrameAck		 = "ack"
+	FrameAck     = "ack"
 )
 
-func Encode(f Frame) ([]byte, error){
+func Encode(f Frame) ([]byte, error) {
 	data, err := json.Marshal(f)
 	if err != nil {
 		return nil, err
@@ -44,10 +44,10 @@ func Decode(data []byte) (Frame, error) {
 
 	switch f.Type {
 	case FrameMessage:
-		if f.Message == nil || f.Ack != nil{
+		if f.Message == nil || f.Ack != nil {
 			return f, ErrInvalidFrame
 		}
-		
+
 		if err := f.Message.Validate(); err != nil {
 			return f, err
 		}

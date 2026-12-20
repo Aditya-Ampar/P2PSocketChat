@@ -11,7 +11,7 @@ import (
 )
 
 func main() {
-	listener, err := net.Listen("tcp", "8080")
+	listener, err := net.Listen("tcp", "localhost:9003")
 
 	if err != nil {
 		log.Fatal(err)
@@ -19,7 +19,7 @@ func main() {
 
 	defer listener.Close()
 
-	fmt.Println("Waiting for peer on port 8080...")
+	fmt.Println("Waiting for peer on port 9003...")
 
 	conn, err := listener.Accept()
 	if err != nil {
@@ -30,10 +30,13 @@ func main() {
 
 	tcp := transport.NewTCP(
 		conn,
-		protocol.MaxMessageSize
+		protocol.MaxMessageSize,
 	)
 
-	session := chat.New(tcp)
+	session, err := chat.New(tcp)
+	if err != nil {
+		log.Fatal(err)
+	}
 
 	fmt.Println("Peer Connected!")
 
